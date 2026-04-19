@@ -1,0 +1,9 @@
+{
+  "event_type": "nav-to-checkout",
+  "device": {
+    "type": "mobile",
+    "os": "ios",
+    "browser": "Safari"
+  },
+  "url": "https://example.com/checkout"
+}
