@@ -1,1 +1,21 @@
+#ignore executables
+*
+!*.*
+!*/
+
 .env
+*.md
+!README.md
+*.zip
+
+# Terraform local artifacts
+/infra/.terraform/
+/infra/terraform.tfstate
+/infra/terraform.tfstate.*
+/infra/crash.log
+/infra/*.tfvars
+/infra/*.tfvars.json
+/infra/*_override.tf
+/infra/*_override.tf.json
+/infra/override.tf
+/infra/override.tf.json

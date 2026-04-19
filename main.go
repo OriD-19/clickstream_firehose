@@ -3,6 +3,8 @@ package main
 import (
 	"context"
 	"encoding/json"
+	"fmt"
+	"os"
 	"time"
 
 	"github.com/aws/aws-lambda-go/events"
@@ -25,6 +27,7 @@ type Payload struct {
 }
 
 var firehoseClient *firehose.Client
+var firehoseStreamName string
 
 // the init function is actually shared between invocations on the same
 // execution environment. This means that variables initialized in here
@@ -37,6 +40,10 @@ func init() {
 	}
 
 	firehoseClient = firehose.NewFromConfig(cfg)
+	firehoseStreamName = os.Getenv("FIREHOSE_STREAM_NAME")
+	if firehoseStreamName == "" {
+		firehoseStreamName = "clickstream-delivery-stream"
+	}
 }
 
 func handler(ctx context.Context, req events.APIGatewayProxyRequest) (events.APIGatewayProxyResponse, error) {
@@ -51,12 +58,16 @@ func handler(ctx context.Context, req events.APIGatewayProxyRequest) (events.API
 	firehosePayload, _ := json.Marshal(payload)
 	firehosePayload = append(firehosePayload, '\n')
 
-	firehoseClient.PutRecord(ctx, &firehose.PutRecordInput{
-		DeliveryStreamName: aws.String("clickstream-firehose"),
+	_, err := firehoseClient.PutRecord(ctx, &firehose.PutRecordInput{
+		DeliveryStreamName: aws.String(firehoseStreamName),
 		Record: &types.Record{
 			Data: firehosePayload,
 		},
 	})
+
+	if err != nil {
+		return errorResponse(500, fmt.Sprintf("failed to send to firehose: %v", err)), nil
+	}
 
 	return events.APIGatewayProxyResponse{
 		StatusCode: 200,
